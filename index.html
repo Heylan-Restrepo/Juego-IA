@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Misión Espacial IA — Juego educativo</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="space"></div>
+  <div class="nebula"></div>
+
+  <!-- HUD -->
+  <div class="hud">
+    <div class="top">
+      <div class="badge"><span class="dot"></span> Misión Espacial IA</div>
+      <div class="badge" id="hudLevel">Nivel: 1</div>
+      <div class="badge" id="hudAccuracy">Acierto: 0%</div>
+      <div class="badge" id="hudTimer">Tiempo: 00:00</div>
+      <div class="badge" id="hudIntel">Inteligencia: 0%</div>
+    </div>
+    <div class="bottom"></div>
+  </div>
+
+  <!-- START -->
+  <section class="screen active" id="screenStart">
+    <div class="start-card panel container">
+      <div class="start-inner">
+        <div>
+          <h1 class="title">Misión Espacial IA <span style="color:var(--primary)">🚀✨</span></h1>
+          <p class="subtitle">Explora galaxias, responde desafíos sobre <strong>LLM</strong> y arma tu nave para llegar al <em>Planeta Futuro</em>.</p>
+
+          <div class="feature"><div class="icon">Q</div><div>
+            <b>Preguntas con historia</b>
+            <div>Transformers, usos, ética, sesgos, productividad…</div>
+          </div></div>
+          <div class="feature"><div class="icon">🧩</div><div>
+            <b>Puzzle guiado</b>
+            <div>Ahora puedes <b>mostrar pistas</b>: números/siluetas del lugar correcto.</div>
+          </div></div>
+          <div class="feature"><div class="icon">⚡</div><div>
+            <b>Dificultad dinámica</b>
+            <div>Sube de nivel con cada respuesta correcta.</div>
+          </div></div>
+
+          <div class="cta">
+            <button class="btn" id="btnStart">Iniciar misión</button>
+            <button class="btn btn-ghost" id="btnHow">¿Cómo jugar?</button>
+          </div>
+
+          <!-- 🎧 AUDIOS (opcional)
+               Colócalos en /audio/ y en js/script.js cambia USE_AUDIO = true
+               Nombres sugeridos:
+               hover.mp3, correct.mp3, wrong.mp3, piece.mp3, levelup.mp3, launch.mp3, loop-ambient.mp3
+          -->
+        </div>
+
+        <div class="ship-hero">
+          <div class="asteroid"></div>
+          <div class="asteroid"></div>
+          <div class="asteroid"></div>
+          <div class="asteroid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW-TO -->
+  <div class="modal" id="modalHow">
+    <div class="card panel">
+      <h2>¿Cómo jugar?</h2>
+      <ol>
+        <li>Responde las preguntas.</li>
+        <li>Cada acierto desbloquea una <b>pieza</b>.</li>
+        <li>Arrástrala al <b>slot con el mismo número</b> (activa <b>Mostrar pistas</b> si quieres ver números y siluetas).</li>
+        <li>Completa las 10 piezas para el <b>despegue</b>.</li>
+      </ol>
+      <div class="cta"><button class="btn" id="btnHowClose">Listo</button></div>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <section class="screen" id="screenGame">
+    <div class="game container">
+      <!-- LEFT -->
+      <div class="question-panel panel">
+        <div class="hudbar">
+          <div class="gauge" title="Progreso"><div class="fill" id="progressFill"></div></div>
+          <div class="badge" id="badgePieces">Piezas: 0/10</div>
+        </div>
+        <div class="question">
+          <p class="q-title" id="qTitle">—</p>
+          <p class="context" id="qContext">—</p>
+          <div class="options" id="qOptions"></div>
+
+          <div class="matching hidden" id="qMatching">
+            <div class="match-col" id="matchingLeft"></div>
+            <div class="match-col" id="matchingRight"></div>
+          </div>
+        </div>
+        <div class="cta"><button class="btn next-btn" id="btnNext" disabled>Siguiente</button></div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="puzzle-panel panel">
+        <div class="panel-header">
+          <h3>Blueprint de la Nave IA</h3>
+          <label class="hint-toggle"><input type="checkbox" id="toggleHints"> Mostrar pistas</label>
+        </div>
+        <p class="helper-text">Consejo: el <b>número de la pieza</b> coincide con el <b>número del slot</b>. Con las pistas verás números y siluetas de ayuda.</p>
+
+        <div class="ship-blueprint" id="shipBlueprint">
+          <div class="blueprint-grid"></div>
+          <div class="ship-silhouette">
+            <svg viewBox="0 0 800 420" aria-hidden="true">
+              <defs>
+                <linearGradient id="glow" x1="0" x2="1">
+                  <stop offset="0%" stop-color="#1dd6f2"/>
+                  <stop offset="100%" stop-color="#a25bff"/>
+                </linearGradient>
+              </defs>
+              <g fill="none" stroke="url(#glow)" stroke-width="2" opacity=".55">
+                <path d="M400 40 L460 120 L700 160 L460 200 L400 380 L340 200 L100 160 L340 120 Z"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Slots (data-slot = 0..9) -->
+          <div class="piece-slot" data-slot="0" data-label="1" style="left:50%; top:18%"></div>
+          <div class="piece-slot" data-slot="1" data-label="2" style="left:70%; top:38%"></div>
+          <div class="piece-slot" data-slot="2" data-label="3" style="left:52%; top:56%"></div>
+          <div class="piece-slot" data-slot="3" data-label="4" style="left:30%; top:38%"></div>
+          <div class="piece-slot" data-slot="4" data-label="5" style="left:48%; top:32%"></div>
+          <div class="piece-slot" data-slot="5" data-label="6" style="left:62%; top:46%"></div>
+          <div class="piece-slot" data-slot="6" data-label="7" style="left:38%; top:46%"></div>
+          <div class="piece-slot" data-slot="7" data-label="8" style="left:50%; top:72%"></div>
+          <div class="piece-slot" data-slot="8" data-label="9" style="left:82%; top:40%"></div>
+          <div class="piece-slot" data-slot="9" data-label="10" style="left:18%; top:40%"></div>
+        </div>
+
+        <div class="tray" id="pieceTray"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WIN -->
+  <div class="modal" id="modalWin">
+    <div class="card panel">
+      <h2>¡Despegue logrado! 🛰️</h2>
+      <p>Resultados:</p>
+      <div class="stats">
+        <div class="stat">Precisión<b id="statAccuracy">0%</b></div>
+        <div class="stat">Tiempo<b id="statTime">00:00</b></div>
+        <div class="stat">Inteligencia IA<b id="statIntel">0%</b></div>
+      </div>
+      <div class="cta" style="margin-top:12px">
+        <button class="btn" id="btnReplay">Jugar de nuevo</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
